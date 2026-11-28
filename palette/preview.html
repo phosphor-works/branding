@@ -293,47 +293,57 @@
           light: { hex: '#F6F9FF', alias: 'light background' } },
     ];
 
+    // The role tables repeat [roles.dark] and [roles.light] of phosphor.toml.
+    // The light on_* roles are tinted near-whites, and the light surface matches the background.
     const ROLE_ORDER = [
         'primary', 'on_primary', 'primary_container', 'on_primary_container',
-        'secondary', 'on_secondary', 'secondary_container',
-        'tertiary', 'on_tertiary', 'tertiary_container',
-        'error', 'on_error', 'error_container',
+        'secondary', 'on_secondary', 'secondary_container', 'on_secondary_container',
+        'tertiary', 'on_tertiary', 'tertiary_container', 'on_tertiary_container',
+        'error', 'on_error', 'error_container', 'on_error_container',
         'background', 'on_background',
         'surface', 'on_surface', 'surface_variant', 'on_surface_variant',
-        'surface_container', 'surface_container_low', 'surface_container_high',
-        'outline', 'outline_variant',
+        'surface_dim', 'surface_bright',
+        'surface_container_lowest', 'surface_container_low', 'surface_container',
+        'surface_container_high', 'surface_container_highest',
+        'surface_tint', 'inverse_surface', 'inverse_on_surface', 'inverse_primary',
+        'outline', 'outline_variant', 'shadow', 'scrim', 'source_color',
+        'primary_fixed', 'primary_fixed_dim', 'on_primary_fixed', 'on_primary_fixed_variant',
+        'secondary_fixed', 'secondary_fixed_dim', 'on_secondary_fixed', 'on_secondary_fixed_variant',
+        'tertiary_fixed', 'tertiary_fixed_dim', 'on_tertiary_fixed', 'on_tertiary_fixed_variant',
     ];
 
     const ROLES_DARK = {
-        primary: '#3B82F6', on_primary: '#F0F9FF',
-        primary_container: '#1E3A8A', on_primary_container: '#DBEAFE',
-        secondary: '#A855F7', on_secondary: '#FAF5FF', secondary_container: '#581C87',
-        tertiary: '#22D3EE', on_tertiary: '#ECFEFF', tertiary_container: '#164E63',
-        error: '#F43F5E', on_error: '#FFF1F2', error_container: '#881337',
+        primary: '#3B82F6', on_primary: '#F0F9FF', primary_container: '#1E3A8A', on_primary_container: '#DBEAFE',
+        secondary: '#A855F7', on_secondary: '#FAF5FF', secondary_container: '#581C87', on_secondary_container: '#F3E8FF',
+        tertiary: '#22D3EE', on_tertiary: '#ECFEFF', tertiary_container: '#164E63', on_tertiary_container: '#CFFAFE',
+        error: '#F43F5E', on_error: '#FFF1F2', error_container: '#881337', on_error_container: '#FFE4E6',
         background: '#050916', on_background: '#E6EDFF',
-        surface: '#0B1730', on_surface: '#E6EDFF',
-        surface_variant: '#1E293B', on_surface_variant: '#94A3B8',
-        surface_container: '#070F22', surface_container_low: '#050916',
-        surface_container_high: '#101A36',
-        outline: '#3B82F6', outline_variant: '#1E3A8A',
+        surface: '#0B1730', on_surface: '#E6EDFF', surface_variant: '#1E293B', on_surface_variant: '#94A3B8',
+        surface_dim: '#050916', surface_bright: '#1E293B',
+        surface_container_lowest: '#03060F', surface_container_low: '#050916', surface_container: '#070F22',
+        surface_container_high: '#101A36', surface_container_highest: '#18244A',
+        surface_tint: '#3B82F6', inverse_surface: '#E6EDFF', inverse_on_surface: '#0B1730', inverse_primary: '#60A5FA',
+        outline: '#3B82F6', outline_variant: '#1E3A8A', shadow: '#000000', scrim: '#000000', source_color: '#3B82F6',
+        primary_fixed: '#D8E2FF', primary_fixed_dim: '#ADC6FF', on_primary_fixed: '#001A42', on_primary_fixed_variant: '#004395',
+        secondary_fixed: '#F0DBFF', secondary_fixed_dim: '#DDB7FF', on_secondary_fixed: '#2C0051', on_secondary_fixed_variant: '#6900B3',
+        tertiary_fixed: '#A2EEFF', tertiary_fixed_dim: '#2FD9F4', on_tertiary_fixed: '#001F25', on_tertiary_fixed_variant: '#004E5A',
     };
 
     const ROLES_LIGHT = {
-        primary: '#3B82F6', on_primary: '#F0F9FF',   // blue-50 tint
-        primary_container: '#DBEAFE', on_primary_container: '#1E3A8A',
-        secondary: '#A855F7', on_secondary: '#FAF5FF', // purple-50
-        secondary_container: '#F3E8FF',
-        tertiary: '#0891B2', on_tertiary: '#ECFEFF',  // cyan-50
-        tertiary_container: '#CFFAFE',
-        error: '#E11D48', on_error: '#FFF1F2',        // rose-50
-        error_container: '#FFE4E6',
+        primary: '#3B82F6', on_primary: '#F0F9FF', primary_container: '#DBEAFE', on_primary_container: '#1E3A8A',
+        secondary: '#A855F7', on_secondary: '#FAF5FF', secondary_container: '#F3E8FF', on_secondary_container: '#581C87',
+        tertiary: '#0891B2', on_tertiary: '#ECFEFF', tertiary_container: '#CFFAFE', on_tertiary_container: '#164E63',
+        error: '#E11D48', on_error: '#FFF1F2', error_container: '#FFE4E6', on_error_container: '#881337',
         background: '#F8FAFC', on_background: '#050916',
-        surface: '#F8FAFC', on_surface: '#050916',    // match bg
-        surface_variant: '#E2E8F0', on_surface_variant: '#64748B',
-        surface_container_low:  '#F1F5F9',  // slate-100 (95%)
-        surface_container:      '#E2E8F0',  // slate-200 (88%)
-        surface_container_high: '#CBD5E1',  // slate-300 (82%)
-        outline: '#3B82F6', outline_variant: '#93C5FD',
+        surface: '#F8FAFC', on_surface: '#050916', surface_variant: '#E2E8F0', on_surface_variant: '#64748B',
+        surface_dim: '#E2E8F0', surface_bright: '#FFFFFF',
+        surface_container_lowest: '#FFFFFF', surface_container_low: '#F1F5F9', surface_container: '#E2E8F0',
+        surface_container_high: '#CBD5E1', surface_container_highest: '#B8C3D3',
+        surface_tint: '#3B82F6', inverse_surface: '#0B1730', inverse_on_surface: '#E6EDFF', inverse_primary: '#60A5FA',
+        outline: '#3B82F6', outline_variant: '#93C5FD', shadow: '#000000', scrim: '#000000', source_color: '#3B82F6',
+        primary_fixed: '#D8E2FF', primary_fixed_dim: '#ADC6FF', on_primary_fixed: '#001A42', on_primary_fixed_variant: '#004395',
+        secondary_fixed: '#F0DBFF', secondary_fixed_dim: '#DDB7FF', on_secondary_fixed: '#2C0051', on_secondary_fixed_variant: '#6900B3',
+        tertiary_fixed: '#A2EEFF', tertiary_fixed_dim: '#2FD9F4', on_tertiary_fixed: '#001F25', on_tertiary_fixed_variant: '#004E5A',
     };
 
     const ANSI = [
