@@ -70,9 +70,13 @@ surface               = "#0B1730"
 on_surface            = "#E6EDFF"
 surface_variant       = "#1E293B"
 on_surface_variant    = "#94A3B8"
-surface_container     = "#070F22"
+surface_dim           = "#050916"      # void
+surface_bright        = "#1E293B"
+surface_container_lowest = "#03060F"   # below void
 surface_container_low = "#050916"
+surface_container     = "#070F22"
 surface_container_high = "#101A36"
+surface_container_highest = "#18244A"  # the track of a control in the design language
 surface_tint          = "#3B82F6"
 inverse_surface       = "#E6EDFF"
 inverse_on_surface    = "#0B1730"
@@ -81,6 +85,23 @@ outline               = "#3B82F6"
 outline_variant       = "#1E3A8A"
 shadow                = "#000000"
 scrim                 = "#000000"
+source_color          = "#3B82F6"      # [meta] source
+
+# Fixed roles. A fixed role has the same value in the dark and the light scheme.
+# Each accent is its own seed: matugen 4.2, `matugen color hex <accent> -t scheme-fidelity`,
+# the primary fixed roles of that run.
+primary_fixed              = "#D8E2FF"
+primary_fixed_dim          = "#ADC6FF"
+on_primary_fixed           = "#001A42"
+on_primary_fixed_variant   = "#004395"
+secondary_fixed            = "#F0DBFF"
+secondary_fixed_dim        = "#DDB7FF"
+on_secondary_fixed         = "#2C0051"
+on_secondary_fixed_variant = "#6900B3"
+tertiary_fixed             = "#A2EEFF"
+tertiary_fixed_dim         = "#2FD9F4"
+on_tertiary_fixed          = "#001F25"
+on_tertiary_fixed_variant  = "#004E5A"
 
 # ── Material You roles — light scheme ───────────────────────────────────────
 # Light variants preserve the four-color accent identity but darken the
@@ -123,9 +144,13 @@ surface               = "#F8FAFC"      # same as bg for flat surfaces
 on_surface            = "#050916"
 surface_variant       = "#E2E8F0"      # slate-200  (tone 88) — dividers/cards
 on_surface_variant    = "#64748B"
+surface_dim           = "#E2E8F0"      # slate-200
+surface_bright        = "#FFFFFF"
+surface_container_lowest = "#FFFFFF"
 surface_container_low = "#F1F5F9"      # slate-100  (tone 95) — slight lift
 surface_container     = "#E2E8F0"      # slate-200  (tone 88) — elevated
-surface_container_high = "#CBD5E1"     # slate-300  (tone 82) — most elevated
+surface_container_high = "#CBD5E1"     # slate-300  (tone 82) — more elevated
+surface_container_highest = "#B8C3D3"  # one step darker than slate-300 — most elevated
 surface_tint          = "#3B82F6"
 inverse_surface       = "#0B1730"
 inverse_on_surface    = "#E6EDFF"
@@ -134,6 +159,23 @@ outline               = "#3B82F6"
 outline_variant       = "#93C5FD"
 shadow                = "#000000"
 scrim                 = "#000000"
+source_color          = "#3B82F6"      # [meta] source
+
+# Fixed roles. A fixed role has the same value in the dark and the light scheme.
+# Each accent is its own seed: matugen 4.2, `matugen color hex <accent> -t scheme-fidelity`,
+# the primary fixed roles of that run.
+primary_fixed              = "#D8E2FF"
+primary_fixed_dim          = "#ADC6FF"
+on_primary_fixed           = "#001A42"
+on_primary_fixed_variant   = "#004395"
+secondary_fixed            = "#F0DBFF"
+secondary_fixed_dim        = "#DDB7FF"
+on_secondary_fixed         = "#2C0051"
+on_secondary_fixed_variant = "#6900B3"
+tertiary_fixed             = "#A2EEFF"
+tertiary_fixed_dim         = "#2FD9F4"
+on_tertiary_fixed          = "#001F25"
+on_tertiary_fixed_variant  = "#004E5A"
 
 # ── PlasmaZones-specific roles ──────────────────────────────────────────────
 # Semantic names for the app's own concepts.  The dark and light variants
