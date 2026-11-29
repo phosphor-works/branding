@@ -44,7 +44,9 @@ svg/                                brand icons, by shape then theme
     ├── glim.svg                    standalone, transparent background
     ├── wisp.svg
     ├── nocti.svg
-    └── avatar/                     the same inside the gradient ring, for bot avatars
+    ├── phee.svg
+    ├── avatar/                     the same inside the gradient ring, for bot avatars
+    └── emoji/                      Phee's four reaction emojis, for a bot
 
 scripts/
 ├── variants.py                     glow fix for the framed icons + circle
@@ -109,7 +111,7 @@ curl -O https://raw.githubusercontent.com/phosphor-works/branding/main/svg/circl
 
 ## Mascots
 
-The project has three Phosphor mascots. The project uses each mascot in many places, the Discord bot included. Each
+The project has four Phosphor mascots. The project uses each mascot in many places, the Discord bot included. Each
 mascot uses the brand palette on a 512 × 512 canvas:
 
 | Mascot | Character |
@@ -117,6 +119,7 @@ mascot uses the brand palette on a 512 × 512 canvas:
 | `glim` | A firefly in flight. Its wing covers have rose edges and are open over its translucent wings. A cyan lantern tail gives it light. |
 | `wisp` | A will o the wisp. It is a rose, purple, blue and cyan flame with a white hot core, a curling tail and drifting embers. |
 | `nocti` | A bioluminescent jellyfish with the Phosphor mark that glows on the crown of its bell. |
+| `phee` | Phee (Pheobe), the mascot girl. She has a messy violet bun with a braided band, the Phosphor mark as a hair clip, violet eyes, freckles and headphones around her neck. |
 
 A script calculates the bodies, tentacles, ribbons and rim lights. Thus edit `scripts/mascots.py`, not the SVGs, and
 run the script again.
@@ -127,6 +130,20 @@ makes a standalone drawing smaller when its glow goes past the edge of the canva
 
 To render one avatar for upload, use
 `rsvg-convert -w 1024 svg/mascot/avatar/glim.svg -o glim.png`.
+
+Phee also has the four reaction emojis of a Discord bot in `svg/mascot/emoji/`. Each emoji shows her face and a sign
+in a white ring at the lower right. The sign holds the meaning at the 22 px of a reaction. The colors of the signs
+come from the roles of the palette.
+
+| Emoji | Meaning | Face | Sign |
+| --- | --- | --- | --- |
+| `phee_eyes` | seen, on it | eyes wide open, looking up | two eyes on navy |
+| `phee_done` | done | eyes shut in a smile, an open grin | a check mark on cyan (tertiary) |
+| `phee_thumbsup` | agreed | a wink, an open grin | a thumb up on blue (primary) |
+| `phee_no` | cannot | eyes squeezed shut, a wavy mouth, a drop of sweat | a cross on rose (error) |
+
+Discord takes an emoji of 256 KB at most. To render one for upload, use
+`rsvg-convert -w 128 svg/mascot/emoji/phee_done.svg -o phee_done.png`.
 
 ## Releases and installing icons
 
