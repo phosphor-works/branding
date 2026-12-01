@@ -46,7 +46,7 @@ svg/                                brand icons, by shape then theme
     ├── nocti.svg
     ├── phee.svg
     ├── avatar/                     the same inside the gradient ring, for bot avatars
-    └── emoji/                      Phee's four reaction emojis, for a bot
+    └── emoji/                      Phee's six reaction emojis, for a bot
 
 scripts/
 ├── variants.py                     glow fix for the framed icons + circle
@@ -131,7 +131,7 @@ makes a standalone drawing smaller when its glow goes past the edge of the canva
 To render one avatar for upload, use
 `rsvg-convert -w 1024 svg/mascot/avatar/glim.svg -o glim.png`.
 
-Phee also has the four reaction emojis of a Discord bot in `svg/mascot/emoji/`. Each emoji shows her face and a sign
+Phee also has the six reaction emojis of a Discord bot in `svg/mascot/emoji/`. Each emoji shows her face and a sign
 in a white ring at the lower right. The sign holds the meaning at the 22 px of a reaction. The colors of the signs
 come from the roles of the palette.
 
@@ -141,6 +141,8 @@ come from the roles of the palette.
 | `phee_done` | done | eyes shut in a smile, an open grin | a check mark on cyan (tertiary) |
 | `phee_thumbsup` | agreed | a wink, an open grin | a thumb up on blue (primary) |
 | `phee_no` | cannot | eyes squeezed shut, a wavy mouth, a drop of sweat | a cross on rose (error) |
+| `phee_working` | working on it | eyes half shut and looking down, the tip of the tongue out | an hourglass on violet (secondary) |
+| `phee_unclear` | unclear | one eye wide and one narrowed, one brow down, a crooked mouth | a question mark on ink |
 
 Discord takes an emoji of 256 KB at most. To render one for upload, use
 `rsvg-convert -w 128 svg/mascot/emoji/phee_done.svg -o phee_done.png`.

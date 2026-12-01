@@ -5,7 +5,7 @@
 
 Each mascot is drawn as a standalone mark on a transparent background
 (svg/mascot/<name>.svg) and as a Discord style avatar inside the suite's
-gradient ring (svg/mascot/avatar/<name>.svg). Phee also has the four reaction
+gradient ring (svg/mascot/avatar/<name>.svg). Phee also has the six reaction
 emojis of a bot (svg/mascot/emoji/phee_<meaning>.svg). The bodies, tentacles, ribbons
 and rim lights are computed, so edit this script rather than the SVGs, then
 run:
@@ -577,13 +577,21 @@ def phee(face="smirk", halo=True):
     elif face == "eyes":
         b.append(violet_eye(p, 1, lx, eyes_y - 2, 22, 29, look=-6))
         b.append(violet_eye(p, 2, rx_, eyes_y - 2, 22, 29, look=-6))
+    elif face == "working":  # eyes half shut, down on the work
+        b.append(violet_eye(p, 1, lx, eyes_y + 4, 20, 17, look=5))
+        b.append(violet_eye(p, 2, rx_, eyes_y + 4, 20, 17, look=5))
+    elif face == "unclear":  # one eye wide, one narrowed, both to the side
+        b.append(violet_eye(p, 1, lx, eyes_y - 2, 22, 28, look=-3))
+        b.append(violet_eye(p, 2, rx_, eyes_y + 4, 20, 18, look=-3))
     else:
         b.append(violet_eye(p, 1, lx, eyes_y, 20, 25))
         b.append(violet_eye(p, 2, rx_, eyes_y + 2, 20, 23))
     # brows: the right one lifted, the smirk's
-    lift = {"no": 6, "eyes": -6}.get(face, 0)
+    lift = {"no": 6, "eyes": -6, "working": 6, "unclear": -8}.get(face, 0)
+    # the right brow drops for a doubt, and comes down to a frown at the work
+    rlift = lift + {"unclear": 16, "working": 2}.get(face, 0)
     b.append(f'<path d="M190 {196+lift} Q212 {186+lift} 234 {194+lift}" stroke="#2A0F4A" stroke-width="5" stroke-linecap="round"/>')
-    b.append(f'<path d="M278 {192 - (4 if face == "smirk" else 0)+lift} Q300 {182 - (6 if face == "smirk" else 0)+lift} 322 {194+lift}" stroke="#2A0F4A" stroke-width="5" stroke-linecap="round"/>')
+    b.append(f'<path d="M278 {192 - (4 if face == "smirk" else 0)+rlift} Q300 {182 - (6 if face == "smirk" else 0)+rlift} 322 {194+rlift}" stroke="#2A0F4A" stroke-width="5" stroke-linecap="round"/>')
     # freckles and blush
     for x, y in ((190, 276), (198, 284), (206, 277), (214, 286), (298, 286), (306, 277), (314, 284), (322, 276)):
         b.append(f'<circle cx="{x}" cy="{y}" r="2" fill="#9A5A45" opacity=".7"/>')
@@ -599,6 +607,11 @@ def phee(face="smirk", halo=True):
         b.append(f'<path d="M236 308 Q242 300 248 308 Q254 316 260 308 Q266 300 272 308" stroke="#7A2E3A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>')
     elif face == "eyes":
         b.append(f'<ellipse cx="258" cy="306" rx="7" ry="8" fill="#6B1E2E"/>')
+    elif face == "working":  # lips pressed, the tip of the tongue out at one side
+        b.append(f'<path d="M240 304 Q256 308 274 302" stroke="#7A2E3A" stroke-width="4.5" stroke-linecap="round"/>'
+                 f'<path d="M262 305 Q264 316 270 316 Q276 315 274 303Z" fill="#E36A7E"/>')
+    elif face == "unclear":  # a crooked line, pulled down at one side
+        b.append(f'<path d="M238 300 Q248 308 258 304 Q268 300 276 310" stroke="#7A2E3A" stroke-width="4.5" stroke-linecap="round"/>')
 
     # fringe: pointed locks over the forehead, one long lock between the eyes, side locks framing the face
     fr = ("M136 300 C124 220 138 130 256 104 C374 130 388 220 376 300 "
@@ -654,10 +667,13 @@ def phee(face="smirk", halo=True):
 
 
 # The reactions a bot puts on a message, by meaning: the disc of the sign and the sign, in white. The discs
-# take the palette's roles: tertiary for done, primary for agreed, error for cannot.
-MEANING = {"eyes": "seen, on it", "done": "done", "thumbsup": "agreed", "no": "cannot"}
+# take the palette's roles: tertiary for done, primary for agreed, error for cannot, secondary for working,
+# and ink for unclear.
+MEANING = {"eyes": "seen, on it", "done": "done", "thumbsup": "agreed", "no": "cannot",
+           "working": "working on it", "unclear": "unclear"}
 BADGE = {
     "eyes": (NAVY, "eyes"), "done": (CYAN, "check"), "thumbsup": (BLUE, "thumb"), "no": (ROSE, "cross"),
+    "working": (PURPLE, "hourglass"), "unclear": (INK, "question"),
 }
 
 
@@ -673,6 +689,15 @@ def badge(kind, cx=404, cy=404, r=96):
         out.append(f'<path d="M{cx-46} {cy-6} h22 v58 h-22z" fill="#fff"/>'
                    f'<path d="M{cx-16} {cy-6} L{cx+2} {cy-48} Q{cx+10} {cy-62} {cx+20} {cy-52} Q{cx+26} {cy-40} {cx+18} {cy-14} '
                    f'H{cx+40} Q{cx+54} {cy-12} {cx+50} {cy+2} L{cx+40} {cy+44} Q{cx+36} {cy+54} {cx+24} {cy+54} H{cx-16}Z" fill="#fff"/>')
+    elif sign == "hourglass":
+        out.append(f'<path d="M{cx-40} {cy-50} H{cx+40} M{cx-40} {cy+50} H{cx+40}" stroke="#fff" stroke-width="14" stroke-linecap="round"/>'
+                   f'<path d="M{cx-30} {cy-46} L{cx+30} {cy-46} L{cx+6} {cy} L{cx+30} {cy+46} L{cx-30} {cy+46} L{cx-6} {cy}Z" '
+                   f'stroke="#fff" stroke-width="10" stroke-linejoin="round"/>'
+                   f'<path d="M{cx-16} {cy-24} H{cx+16} L{cx} {cy-4}Z M{cx} {cy+18} L{cx+22} {cy+42} H{cx-22}Z" fill="#fff"/>')
+    elif sign == "question":
+        out.append(f'<path d="M{cx-28} {cy-24} Q{cx-28} {cy-56} {cx} {cy-56} Q{cx+30} {cy-56} {cx+30} {cy-28} '
+                   f'Q{cx+30} {cy-8} {cx+4} {cy+2} L{cx+2} {cy+16}" {w}/>'
+                   f'<circle cx="{cx+2}" cy="{cy+48}" r="13" fill="#fff"/>')
     else:
         for ex in (cx - 28, cx + 28):
             out.append(f'<ellipse cx="{ex}" cy="{cy}" rx="22" ry="30" fill="#fff"/>'
