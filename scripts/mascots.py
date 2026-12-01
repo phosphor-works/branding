@@ -22,6 +22,8 @@ OUT = ROOT / "svg" / "mascot"
 CYAN, BLUE, PURPLE, ROSE = "#22D3EE", "#3B82F6", "#A855F7", "#F43F5E"
 NAVY, ABYSS, VOID = "#0B1730", "#070F22", "#050916"
 INK = "#1E1B4B"
+# amber-500, a step deeper than the palette's ANSI yellow (amber-400), so that a white sign reads on it
+AMBER = "#F59E0B"
 
 # The Phosphor mark, from svg/mark/dark/phosphor.svg: a spindle and four crescents.
 PHI_SPINDLE = "M512 206 C540 372 540 652 512 818 C484 652 484 372 512 206 Z"
@@ -668,12 +670,12 @@ def phee(face="smirk", halo=True):
 
 # The reactions a bot puts on a message, by meaning: the disc of the sign and the sign, in white. The discs
 # take the palette's roles: tertiary for done, primary for agreed, error for cannot, secondary for working,
-# and ink for unclear.
+# and amber for unclear, apart from the other discs.
 MEANING = {"eyes": "seen, on it", "done": "done", "thumbsup": "agreed", "no": "cannot",
            "working": "working on it", "unclear": "unclear"}
 BADGE = {
     "eyes": (NAVY, "eyes"), "done": (CYAN, "check"), "thumbsup": (BLUE, "thumb"), "no": (ROSE, "cross"),
-    "working": (PURPLE, "hourglass"), "unclear": (INK, "question"),
+    "working": (PURPLE, "hourglass"), "unclear": (AMBER, "question"),
 }
 
 

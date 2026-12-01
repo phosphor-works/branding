@@ -142,7 +142,7 @@ come from the roles of the palette.
 | `phee_thumbsup` | agreed | a wink, an open grin | a thumb up on blue (primary) |
 | `phee_no` | cannot | eyes squeezed shut, a wavy mouth, a drop of sweat | a cross on rose (error) |
 | `phee_working` | working on it | eyes half shut and looking down, the tip of the tongue out | an hourglass on violet (secondary) |
-| `phee_unclear` | unclear | one eye wide and one narrowed, one brow down, a crooked mouth | a question mark on ink |
+| `phee_unclear` | unclear | one eye wide and one narrowed, one brow down, a crooked mouth | a question mark on amber |
 
 Discord takes an emoji of 256 KB at most. To render one for upload, use
 `rsvg-convert -w 128 svg/mascot/emoji/phee_done.svg -o phee_done.png`.
