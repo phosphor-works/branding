@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 Phosphor Works Team
+# SPDX-License-Identifier: CC0-1.0
+#
+# Licenses for files that cannot carry an SPDX header.
+
+version = 1
+
+[[annotations]]
+path = [".claude/settings.json", ".gitignore"]
+SPDX-FileCopyrightText = "2026 Phosphor Works Team"
+SPDX-License-Identifier = "CC0-1.0"
+
+# The brand assets: the mark, the app icons and the mascots, as SVG files
+# with no header.
+[[annotations]]
+path = ["svg/**/*.svg"]
+SPDX-FileCopyrightText = "2026 Phosphor Works Team"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
