@@ -245,6 +245,11 @@ matugen image /path/to/wallpaper.png
 
 The last command makes `~/.config/plasmazones/palette.toml` again from the wallpaper.
 
+## Contributing
+
+[CONTRIBUTING.md](CONTRIBUTING.md) tells how to propose a change, which licenses apply, and how to sign off your
+commits.
+
 ## License
 
 The brand assets are licensed under **CC-BY-SA 4.0**. Use them to refer to Phosphor. You can fork them to make a
