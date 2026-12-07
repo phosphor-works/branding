@@ -16,3 +16,9 @@ SPDX-License-Identifier = "CC0-1.0"
 path = ["svg/**/*.svg"]
 SPDX-FileCopyrightText = "2026 Phosphor Works Team"
 SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+# The mascots as PNG images: the profile pictures and the reaction emojis.
+[[annotations]]
+path = ["png/**/*.png"]
+SPDX-FileCopyrightText = "2026 Phosphor Works Team"
+SPDX-License-Identifier = "CC-BY-SA-4.0"

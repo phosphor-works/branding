@@ -6,7 +6,5 @@ Thumbs.db
 *.swo
 *~
 
-# Ad-hoc rasterization output — generate locally via
-# `export.sh` (not yet committed) rather than checking in PNGs.
-png/
+# Ad-hoc output. The PNGs in png/ are sources, not output.
 out/

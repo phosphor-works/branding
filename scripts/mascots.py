@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 Phosphor Works Team
 # SPDX-License-Identifier: CC-BY-SA-4.0
-"""Generate the Phosphor mascots: Glim, Wisp, Nocti and Phee.
+"""Generate the Phosphor mascots: Glim, Wisp and Nocti.
 
 Each mascot is drawn as a standalone mark on a transparent background
 (svg/mascot/<name>.svg) and as a Discord style avatar inside the suite's
-gradient ring (svg/mascot/avatar/<name>.svg). Phee also has the six reaction
-emojis of a bot (svg/mascot/emoji/phee_<meaning>.svg). The bodies, tentacles, ribbons
+gradient ring (svg/mascot/avatar/<name>.svg). The bodies, tentacles, ribbons
 and rim lights are computed, so edit this script rather than the SVGs, then
 run:
 
@@ -22,8 +21,6 @@ OUT = ROOT / "svg" / "mascot"
 CYAN, BLUE, PURPLE, ROSE = "#22D3EE", "#3B82F6", "#A855F7", "#F43F5E"
 NAVY, ABYSS, VOID = "#0B1730", "#070F22", "#050916"
 INK = "#1E1B4B"
-# amber-500, a step deeper than the palette's ANSI yellow (amber-400), so that a white sign reads on it
-AMBER = "#F59E0B"
 
 # The Phosphor mark, from svg/mark/dark/phosphor.svg: a spindle and four crescents.
 PHI_SPINDLE = "M512 206 C540 372 540 652 512 818 C484 652 484 372 512 206 Z"
@@ -445,284 +442,6 @@ def nocti():
             defs, "".join(b))
 
 
-# ── Phee, the girl ───────────────────────────────────────────────────────────
-
-HAIR_DK, HAIR_MID, HAIR_HI = "#1A0B2E", "#3B1366", "#9333EA"
-SKIN, SKIN_SH, SKIN_HI = "#E9A783", "#C47A5E", "#F6C6A6"
-CLOTH, CLOTH_HI = "#151026", "#2A2145"
-
-
-def phi_mark(p, cx, cy, s, rot, fill):
-    arcs = "".join(f'<path d="{d}"/>' for d in PHI_ARCS + [PHI_SPINDLE])
-    return f'<g transform="translate({cx} {cy}) rotate({rot}) scale({s}) translate(-512 -512)" fill="{fill}">{arcs}</g>'
-
-
-def strand(x0, y0, x1, y1, bend):
-    """one pointed strand from a root (x0,y0) to a tip (x1,y1)"""
-    mx, my = (x0 + x1) / 2 + bend, (y0 + y1) / 2
-    return f"Q{f(mx)} {f(my)} {f(x1)} {f(y1)}"
-
-
-def violet_eye(p, n, cx, cy, rx, ry, look=0.0):
-    cid = f"{p}eye{n}"
-    s = [f'<clipPath id="{cid}"><ellipse cx="{f(cx)}" cy="{f(cy)}" rx="{f(rx)}" ry="{f(ry)}"/></clipPath>']
-    s.append(f'<ellipse cx="{f(cx)}" cy="{f(cy)}" rx="{f(rx)}" ry="{f(ry)}" fill="url(#{p}iris)"/>')
-    s.append(f'<g clip-path="url(#{cid})">'
-             f'<ellipse cx="{f(cx)}" cy="{f(cy+ry*.2+look)}" rx="{f(rx*.46)}" ry="{f(ry*.5)}" fill="#1E0B3B" opacity=".85"/>'
-             f'<ellipse cx="{f(cx)}" cy="{f(cy+ry*1.05)}" rx="{f(rx*.9)}" ry="{f(ry*.45)}" fill="{ROSE}" opacity=".45" filter="url(#{p}b3)"/>'
-             f'<ellipse cx="{f(cx)}" cy="{f(cy+ry*1.15)}" rx="{f(rx*.7)}" ry="{f(ry*.38)}" fill="{CYAN}" opacity=".75" filter="url(#{p}b3)"/></g>')
-    s.append(f'<ellipse cx="{f(cx-rx*.32)}" cy="{f(cy-ry*.38+look)}" rx="{f(rx*.36)}" ry="{f(ry*.27)}" fill="#fff"/>')
-    s.append(f'<circle cx="{f(cx+rx*.34)}" cy="{f(cy+ry*.22+look)}" r="{f(rx*.15)}" fill="#fff" opacity=".85"/>')
-    # lash line with a small wing outward
-    side = -1 if n == 1 else 1
-    s.append(f'<path d="M{f(cx-side*rx*1.05)} {f(cy-ry*.25)} Q{f(cx)} {f(cy-ry*1.35)} {f(cx+side*rx*1.12)} {f(cy-ry*.3)} '
-             f'L{f(cx+side*rx*1.5)} {f(cy-ry*.62)}" stroke="#12061F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>')
-    return "".join(s)
-
-
-def closed_eye(cx, cy, w, happy=True):
-    """^ shaped (happy) or a soft line"""
-    if happy:
-        return (f'<path d="M{f(cx-w)} {f(cy+w*.35)} Q{f(cx)} {f(cy-w*.9)} {f(cx+w)} {f(cy+w*.35)}" '
-                f'stroke="#12061F" stroke-width="5.5" stroke-linecap="round"/>')
-    return f'<path d="M{f(cx-w)} {f(cy)} Q{f(cx)} {f(cy+w*.4)} {f(cx+w)} {f(cy)}" stroke="#12061F" stroke-width="5.5" stroke-linecap="round"/>'
-
-
-def squeezed(cx, cy, w, side):
-    """> or < squeezed shut"""
-    tip = cx + side * w * .6
-    return (f'<path d="M{f(cx-side*w*.7)} {f(cy-w*.7)} L{f(tip)} {f(cy)} L{f(cx-side*w*.7)} {f(cy+w*.7)}" '
-            f'stroke="#12061F" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>')
-
-
-def phee(face="smirk", halo=True):
-    p = "ph-"
-    defs = common_defs(p) + f"""
-<radialGradient id="{p}halo" cx="256" cy="230" r="260" gradientUnits="userSpaceOnUse">
-  <stop offset="0" stop-color="{PURPLE}" stop-opacity=".42"/><stop offset=".5" stop-color="{BLUE}" stop-opacity=".14"/>
-  <stop offset="1" stop-color="{CYAN}" stop-opacity="0"/></radialGradient>
-<radialGradient id="{p}iris" cx=".45" cy=".35" r=".75"><stop offset="0" stop-color="#E9D5FF"/>
-  <stop offset=".45" stop-color="#A855F7"/><stop offset="1" stop-color="#3B0764"/></radialGradient>
-<linearGradient id="{p}hair" x1="0" y1="60" x2="0" y2="500" gradientUnits="userSpaceOnUse">
-  <stop offset="0" stop-color="{HAIR_DK}"/><stop offset=".45" stop-color="{HAIR_MID}"/>
-  <stop offset=".8" stop-color="#7E22CE"/><stop offset="1" stop-color="{HAIR_HI}"/></linearGradient>
-<linearGradient id="{p}fringe" x1="0" y1="96" x2="0" y2="300" gradientUnits="userSpaceOnUse">
-  <stop offset="0" stop-color="{HAIR_DK}"/><stop offset=".7" stop-color="#2A0F4A"/><stop offset="1" stop-color="#6B21A8"/></linearGradient>
-<radialGradient id="{p}skin" cx="250" cy="236" r="120" gradientUnits="userSpaceOnUse">
-  <stop offset="0" stop-color="{SKIN_HI}"/><stop offset=".65" stop-color="{SKIN}"/><stop offset="1" stop-color="{SKIN_SH}"/></radialGradient>
-<linearGradient id="{p}cloth" x1="0" y1="380" x2="0" y2="512" gradientUnits="userSpaceOnUse">
-  <stop offset="0" stop-color="{CLOTH_HI}"/><stop offset="1" stop-color="{CLOTH}"/></linearGradient>
-<linearGradient id="{p}clip" x1="300" y1="0" x2="724" y2="0" gradientUnits="userSpaceOnUse">
-  <stop offset="0" stop-color="{CYAN}"/><stop offset=".4" stop-color="{BLUE}"/><stop offset=".7" stop-color="{PURPLE}"/><stop offset="1" stop-color="{ROSE}"/></linearGradient>
-<linearGradient id="{p}led" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="{CYAN}"/><stop offset=".5" stop-color="{PURPLE}"/><stop offset="1" stop-color="{ROSE}"/></linearGradient>
-<linearGradient id="{p}braid" x1="0" y1="0" x2="0" y2="1">
-  <stop offset="0" stop-color="#D8B4FE"/><stop offset="1" stop-color="#7E22CE"/></linearGradient>
-"""
-    b = [f'<circle cx="256" cy="230" r="256" fill="url(#{p}halo)"/>'] if halo else []
-
-    # back hair: a long mass behind the head, its ends violet
-    back = smooth([(256, 96), (360, 120), (408, 210), (420, 320), (440, 420), (452, 500), (380, 512),
-                   (256, 512), (132, 512), (60, 500), (72, 420), (92, 320), (104, 210), (152, 120)], closed=True)
-    b.append(f'<path d="{back}" fill="url(#{p}hair)"/>')
-    for x0, x1, bend in ((140, 96, -18), (176, 128, -10), (336, 384, 10), (372, 418, 16)):
-        b.append(f'<path d="M{x0} 220 Q{f((x0+x1)/2+bend)} 360 {x1} 490" stroke="#7C3AED" stroke-width="2.2" stroke-linecap="round" opacity=".45"/>')
-
-    # hoodie, shoulders and collar
-    body = smooth([(64, 512), (78, 452), (122, 410), (196, 386), (256, 400), (316, 386), (390, 410), (434, 452), (448, 512)], closed=True)
-    b.append(f'<path d="{body}" fill="url(#{p}cloth)"/>')
-    b.append(f'<path d="M84 446 Q118 408 196 388" stroke="{PURPLE}" stroke-width="3" stroke-linecap="round" opacity=".55"/>')
-    b.append(f'<path d="M428 446 Q394 408 316 388" stroke="{CYAN}" stroke-width="3" stroke-linecap="round" opacity=".45"/>')
-    # neck
-    b.append(f'<path d="M236 318 L232 392 Q256 404 280 392 L276 318Z" fill="{SKIN_SH}"/>')
-    b.append(f'<path d="M236 336 Q256 352 276 336" stroke="#9A5A45" stroke-width="5" opacity=".35" filter="url(#{p}b3)"/>')
-    # hood opening, a V of the tank top
-    b.append(f'<path d="M196 388 Q226 440 256 452 Q286 440 316 388 Q286 420 256 424 Q226 420 196 388Z" fill="#0B0716"/>')
-    # headphones round the neck: the band behind, two cups with an LED ring
-    b.append(f'<path d="M200 404 Q256 448 312 404" stroke="#2E2650" stroke-width="10" stroke-linecap="round"/>')
-    b.append(f'<path d="M204 402 Q256 442 308 402" stroke="#4C3F7A" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>')
-    for cx, rot in ((196, 16), (316, -16)):
-        b.append(f'<g transform="rotate({rot} {cx} 410)">'
-                 f'<ellipse cx="{cx}" cy="410" rx="34" ry="26" fill="{PURPLE}" opacity=".5" filter="url(#{p}b12)"/>'
-                 f'<ellipse cx="{cx}" cy="414" rx="31" ry="22" fill="#0F0B1C"/>'
-                 f'<ellipse cx="{cx}" cy="408" rx="31" ry="22" fill="#241D3E"/>'
-                 f'<ellipse cx="{cx}" cy="408" rx="22" ry="14" stroke="url(#{p}led)" stroke-width="4"/>'
-                 f'<ellipse cx="{cx}" cy="408" rx="15" ry="9" fill="#120E22"/>'
-                 f'<path d="M{cx-22} 398 Q{cx-6} 390 {cx+10} 393" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".35"/></g>')
-
-    # ear with two piercings, on her right side of the picture's left
-    b.append(f'<path d="M160 236 C142 228 136 258 146 276 C152 288 164 290 170 282Z" fill="{SKIN}"/>')
-    b.append(f'<path d="M158 248 C150 250 150 266 158 274" stroke="{SKIN_SH}" stroke-width="3" stroke-linecap="round"/>')
-    b.append('<circle cx="150" cy="282" r="2.8" fill="#0B0716"/><circle cx="156" cy="290" r="2.8" fill="#0B0716"/>')
-
-    # face
-    face_d = smooth([(256, 128), (334, 146), (358, 206), (350, 258), (318, 306), (256, 342), (194, 306), (162, 258), (154, 206), (178, 146)], closed=True)
-    b.append(f'<path d="{face_d}" fill="url(#{p}skin)"/>')
-    b.append(f'<path d="M188 310 Q256 350 324 310" stroke="{ROSE}" stroke-width="3" opacity=".25" filter="url(#{p}b3)"/>')
-    # the fringe's shadow on the forehead, and a nose
-    b.append(f'<clipPath id="{p}facec"><path d="{face_d}"/></clipPath>')
-    b.append(f'<g clip-path="url(#{p}facec)"><path d="M140 200 Q256 150 372 200 L372 232 Q256 196 140 232Z" fill="#8A4A3A" opacity=".28" filter="url(#{p}b6)"/></g>')
-    b.append(f'<path d="M258 266 Q262 276 254 280" stroke="#B0654D" stroke-width="3" stroke-linecap="round" opacity=".7"/>')
-
-    # features
-    eyes_y = 238
-    lx, rx_ = 212, 300
-    if face == "done":
-        b.append(closed_eye(lx, eyes_y + 4, 20))
-        b.append(closed_eye(rx_, eyes_y + 4, 20))
-    elif face == "no":
-        b.append(squeezed(lx, eyes_y + 2, 22, 1))
-        b.append(squeezed(rx_, eyes_y + 2, 22, -1))
-    elif face == "thumbsup":
-        b.append(violet_eye(p, 1, lx, eyes_y, 20, 25))
-        b.append(closed_eye(rx_, eyes_y + 4, 20))
-    elif face == "eyes":
-        b.append(violet_eye(p, 1, lx, eyes_y - 2, 22, 29, look=-6))
-        b.append(violet_eye(p, 2, rx_, eyes_y - 2, 22, 29, look=-6))
-    elif face == "working":  # eyes half shut, down on the work
-        b.append(violet_eye(p, 1, lx, eyes_y + 4, 20, 17, look=5))
-        b.append(violet_eye(p, 2, rx_, eyes_y + 4, 20, 17, look=5))
-    elif face == "unclear":  # one eye wide, one narrowed, both to the side
-        b.append(violet_eye(p, 1, lx, eyes_y - 2, 22, 28, look=-3))
-        b.append(violet_eye(p, 2, rx_, eyes_y + 4, 20, 18, look=-3))
-    else:
-        b.append(violet_eye(p, 1, lx, eyes_y, 20, 25))
-        b.append(violet_eye(p, 2, rx_, eyes_y + 2, 20, 23))
-    # brows: the right one lifted, the smirk's
-    lift = {"no": 6, "eyes": -6, "working": 6, "unclear": -8}.get(face, 0)
-    # the right brow drops for a doubt, and comes down to a frown at the work
-    rlift = lift + {"unclear": 16, "working": 2}.get(face, 0)
-    b.append(f'<path d="M190 {196+lift} Q212 {186+lift} 234 {194+lift}" stroke="#2A0F4A" stroke-width="5" stroke-linecap="round"/>')
-    b.append(f'<path d="M278 {192 - (4 if face == "smirk" else 0)+rlift} Q300 {182 - (6 if face == "smirk" else 0)+rlift} 322 {194+rlift}" stroke="#2A0F4A" stroke-width="5" stroke-linecap="round"/>')
-    # freckles and blush
-    for x, y in ((190, 276), (198, 284), (206, 277), (214, 286), (298, 286), (306, 277), (314, 284), (322, 276)):
-        b.append(f'<circle cx="{x}" cy="{y}" r="2" fill="#9A5A45" opacity=".7"/>')
-    b.append(blush(p, 196, 272, 18, 8, .45))
-    b.append(blush(p, 316, 272, 18, 8, .45))
-    # mouth
-    if face == "smirk":
-        b.append(f'<path d="M238 304 Q256 312 276 298" stroke="#7A2E3A" stroke-width="4.5" stroke-linecap="round"/>')
-    elif face in ("done", "thumbsup"):
-        b.append(f'<path d="M236 296 Q256 300 276 296 Q272 322 256 324 Q240 322 236 296Z" fill="#6B1E2E"/>'
-                 f'<path d="M240 297 Q256 300 272 297 L270 303 Q256 305 242 303Z" fill="#fff"/>')
-    elif face == "no":
-        b.append(f'<path d="M236 308 Q242 300 248 308 Q254 316 260 308 Q266 300 272 308" stroke="#7A2E3A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>')
-    elif face == "eyes":
-        b.append(f'<ellipse cx="258" cy="306" rx="7" ry="8" fill="#6B1E2E"/>')
-    elif face == "working":  # lips pressed, the tip of the tongue out at one side
-        b.append(f'<path d="M240 304 Q256 308 274 302" stroke="#7A2E3A" stroke-width="4.5" stroke-linecap="round"/>'
-                 f'<path d="M262 305 Q264 316 270 316 Q276 315 274 303Z" fill="#E36A7E"/>')
-    elif face == "unclear":  # a crooked line, pulled down at one side
-        b.append(f'<path d="M238 300 Q248 308 258 304 Q268 300 276 310" stroke="#7A2E3A" stroke-width="4.5" stroke-linecap="round"/>')
-
-    # fringe: pointed locks over the forehead, one long lock between the eyes, side locks framing the face
-    fr = ("M136 300 C124 220 138 130 256 104 C374 130 388 220 376 300 "
-          + strand(376, 300, 352, 214, 14) + " " + strand(352, 214, 338, 250, 6) + " "
-          + strand(338, 250, 318, 172, 10) + " " + strand(318, 172, 302, 206, -4) + " "
-          + strand(302, 206, 278, 160, 6) + " " + strand(278, 160, 262, 236, -8) + " "
-          + strand(262, 236, 244, 158, -4) + " " + strand(244, 158, 218, 200, 4) + " "
-          + strand(218, 200, 196, 164, -6) + " " + strand(196, 164, 178, 230, 6) + " "
-          + strand(178, 230, 162, 196, -2) + " " + strand(162, 196, 136, 300, -12) + "Z")
-    b.append(f'<path d="{fr}" fill="url(#{p}fringe)"/>')
-    for d in ("M196 130 Q170 160 164 200", "M256 112 Q250 160 262 230", "M310 126 Q336 150 348 210"):
-        b.append(f'<path d="{d}" stroke="#6D28D9" stroke-width="3" stroke-linecap="round" opacity=".5"/>')
-    b.append(f'<path d="M150 170 C170 128 214 112 256 108" stroke="#C084FC" stroke-width="3" stroke-linecap="round" opacity=".35"/>')
-    # the bun, messy, with a violet braided band
-    bun = smooth([(256, 8), (300, 16), (320, 48), (314, 84), (284, 104), (228, 104), (198, 84), (192, 48), (212, 16)], closed=True)
-    b.append(f'<path d="{bun}" fill="url(#{p}fringe)"/>')
-    # loose tufts: short filled locks out of the bun
-    for x0, y0, x1, y1, w in ((226, 22, 206, 4, 7), (298, 28, 322, 14, 7)):
-        b.append(f'<path d="M{x0-w} {y0} Q{f((x0+x1)/2)} {f((y0+y1)/2-6)} {x1} {y1} Q{f((x0+x1)/2+2)} {f((y0+y1)/2+6)} {x0+w} {y0+4}Z" fill="{HAIR_DK}"/>')
-    b.append(f'<path d="M218 36 Q244 18 276 28" stroke="#7C3AED" stroke-width="3" stroke-linecap="round" opacity=".6"/>')
-    b.append(f'<path d="M206 70 Q230 88 262 90" stroke="#7C3AED" stroke-width="2.4" stroke-linecap="round" opacity=".45"/>')
-    # the braided band: two rows of slanted plaits round the bun's base
-    b.append(f'<path d="M188 94 Q256 112 324 94 L324 110 Q256 128 188 110Z" fill="#581C87"/>')
-    for row, slant in ((0, 32), (1, -32)):
-        for i in range(10):
-            u = (i + row * .5 - 4.5) / 5
-            x = 256 + 64 * u
-            y = 96 + row * 8 + 9 * (1 - u * u)
-            b.append(f'<ellipse cx="{f(x)}" cy="{f(y)}" rx="8.5" ry="4.8" fill="url(#{p}braid)" '
-                     f'transform="rotate({slant} {f(x)} {f(y)})"/>')
-
-    # front locks over the shoulders, violet at the ends
-    for pts in (((140, 280), (128, 350), (136, 420), (120, 480)), ((372, 280), (386, 350), (378, 420), (394, 480))):
-        left = [(x - 13 * (1 - i / 4), y) for i, (x, y) in enumerate(pts)]
-        right = [(x + 13 * (1 - i / 4), y) for i, (x, y) in enumerate(pts)]
-        b.append(f'<path d="{smooth(left + right[::-1], closed=True)}" fill="url(#{p}hair)"/>')
-
-    b.append(f'<path d="M104 210 C92 320 72 420 60 500" stroke="{CYAN}" stroke-width="4" opacity=".4" filter="url(#{p}b6)"/>')
-    b.append(f'<path d="M408 210 C420 320 440 420 452 500" stroke="{ROSE}" stroke-width="4" opacity=".4" filter="url(#{p}b6)"/>')
-    # the Phosphor mark as her hair clip
-    b.append(f'<g filter="url(#{p}b6)" opacity=".9">{phi_mark(p, 194, 150, .105, -16, PURPLE)}</g>')
-    b.append(phi_mark(p, 194, 150, .105, -16, f"url(#{p}clip)"))
-
-    if face == "no":  # a drop of sweat on the temple, over the hair
-        b.append(f'<path d="M356 214 Q372 240 362 252 Q350 258 344 246 Q342 234 356 214Z" fill="#CFFAFE" stroke="{CYAN}" stroke-width="2.5"/>')
-    # sparkles
-    b.append(star(78, 96, 9, "#E9D5FF", .6))
-    b.append(star(440, 140, 7, "#CFFAFE", .55))
-    b.append(star(452, 300, 5, "#FBCFE8", .5))
-    return ("Phee", "Phee, the Phosphor mascot girl: a messy violet bun with a braided band, the Phosphor mark as a hair clip, "
-            "violet eyes, freckles and headphones round her neck.", defs, "".join(b))
-
-
-
-# The reactions a bot puts on a message, by meaning: the disc of the sign and the sign, in white. The discs
-# take the palette's roles: tertiary for done, primary for agreed, error for cannot, secondary for working,
-# and amber for unclear, apart from the other discs.
-MEANING = {"eyes": "seen, on it", "done": "done", "thumbsup": "agreed", "no": "cannot",
-           "working": "working on it", "unclear": "unclear"}
-BADGE = {
-    "eyes": (NAVY, "eyes"), "done": (CYAN, "check"), "thumbsup": (BLUE, "thumb"), "no": (ROSE, "cross"),
-    "working": (PURPLE, "hourglass"), "unclear": (AMBER, "question"),
-}
-
-
-def badge(kind, cx=404, cy=404, r=96):
-    fill, sign = BADGE[kind]
-    out = [f'<circle cx="{cx}" cy="{cy}" r="{r+10}" fill="#fff"/>', f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{fill}"/>']
-    w = 'stroke="#fff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"'
-    if sign == "check":
-        out.append(f'<path d="M{cx-42} {cy+2} L{cx-12} {cy+32} L{cx+44} {cy-30}" {w}/>')
-    elif sign == "cross":
-        out.append(f'<path d="M{cx-34} {cy-34} L{cx+34} {cy+34} M{cx+34} {cy-34} L{cx-34} {cy+34}" {w}/>')
-    elif sign == "thumb":
-        out.append(f'<path d="M{cx-46} {cy-6} h22 v58 h-22z" fill="#fff"/>'
-                   f'<path d="M{cx-16} {cy-6} L{cx+2} {cy-48} Q{cx+10} {cy-62} {cx+20} {cy-52} Q{cx+26} {cy-40} {cx+18} {cy-14} '
-                   f'H{cx+40} Q{cx+54} {cy-12} {cx+50} {cy+2} L{cx+40} {cy+44} Q{cx+36} {cy+54} {cx+24} {cy+54} H{cx-16}Z" fill="#fff"/>')
-    elif sign == "hourglass":
-        out.append(f'<path d="M{cx-40} {cy-50} H{cx+40} M{cx-40} {cy+50} H{cx+40}" stroke="#fff" stroke-width="14" stroke-linecap="round"/>'
-                   f'<path d="M{cx-30} {cy-46} L{cx+30} {cy-46} L{cx+6} {cy} L{cx+30} {cy+46} L{cx-30} {cy+46} L{cx-6} {cy}Z" '
-                   f'stroke="#fff" stroke-width="10" stroke-linejoin="round"/>'
-                   f'<path d="M{cx-16} {cy-24} H{cx+16} L{cx} {cy-4}Z M{cx} {cy+18} L{cx+22} {cy+42} H{cx-22}Z" fill="#fff"/>')
-    elif sign == "question":
-        out.append(f'<path d="M{cx-28} {cy-24} Q{cx-28} {cy-56} {cx} {cy-56} Q{cx+30} {cy-56} {cx+30} {cy-28} '
-                   f'Q{cx+30} {cy-8} {cx+4} {cy+2} L{cx+2} {cy+16}" {w}/>'
-                   f'<circle cx="{cx+2}" cy="{cy+48}" r="13" fill="#fff"/>')
-    else:
-        for ex in (cx - 28, cx + 28):
-            out.append(f'<ellipse cx="{ex}" cy="{cy}" rx="22" ry="30" fill="#fff"/>'
-                       f'<ellipse cx="{ex+4}" cy="{cy-8}" rx="11" ry="15" fill="{NAVY}"/>')
-    return "".join(out)
-
-
-def phee_emoji(face):
-    """A reaction emoji: the face filling the frame, the sign in a white ringed disc in the lower right, on a
-    transparent canvas, so it reads at the 22 px of a reaction."""
-    _, _, defs, body = phee(face, halo=False)
-    head = f'<g transform="translate(236 250) scale(1.72) translate(-256 -236)">{body}</g>'
-    return (
-        '<?xml version="1.0" encoding="UTF-8"?>\n'
-        f'<!-- Phee, {MEANING[face]}: a Phosphor mascot emoji. Generated by scripts/mascots.py. -->\n'
-        '<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg" '
-        f'role="img" aria-label="Phee, {MEANING[face]}">\n'
-        f'  <defs>{defs}<clipPath id="em-c"><circle cx="256" cy="256" r="256"/></clipPath></defs>\n'
-        f'  <g clip-path="url(#em-c)">{head}</g>{badge(face)}\n'
-        '</svg>\n'
-    )
-
-
 # ── Output ───────────────────────────────────────────────────────────────────
 
 def mark(title, desc, defs, body, scale=1.0):
@@ -773,7 +492,7 @@ def avatar(title, defs, body, fit):
 
 
 # Per mascot framing inside the ring: x, y, scale.
-FIT = {"glim": (14, 32, .93), "wisp": (2.6, -4, .99), "nocti": (-12.8, 16, 1.05), "phee": (0, 20, .96)}
+FIT = {"glim": (14, 32, .93), "wisp": (2.6, -4, .99), "nocti": (-12.8, 16, 1.05)}
 
 # Per mascot scale of the standalone drawing, so its glow clears the canvas edge.
 MARK_SCALE = {"glim": .9}
@@ -781,13 +500,10 @@ MARK_SCALE = {"glim": .9}
 
 def main():
     (OUT / "avatar").mkdir(parents=True, exist_ok=True)
-    for name, fn in (("glim", glim), ("wisp", wisp), ("nocti", nocti), ("phee", phee)):
+    for name, fn in (("glim", glim), ("wisp", wisp), ("nocti", nocti)):
         title, desc, defs, body = fn()
         (OUT / f"{name}.svg").write_text(mark(title, desc, defs, body, MARK_SCALE.get(name, 1.0)))
         (OUT / "avatar" / f"{name}.svg").write_text(avatar(title, defs, body, FIT[name]))
-    (OUT / "emoji").mkdir(exist_ok=True)
-    for face in MEANING:
-        (OUT / "emoji" / f"phee_{face}.svg").write_text(phee_emoji(face))
     print(f"wrote {OUT.relative_to(ROOT)}")
 
 
