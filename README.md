@@ -28,7 +28,7 @@ svg/                                brand icons, by shape then theme
 ├── circle/                         round-framed variants, generated
 │   ├── dark/                       one per square/dark icon
 │   └── light/                      one per square/light icon
-└── mark/                           badge-free marks, no frame
+├── mark/                           badge-free marks, no frame
     ├── dark/                       gradient, for dark or transparent backgrounds
     │   ├── phosphor.svg
     │   ├── lambent.svg
@@ -44,9 +44,19 @@ svg/                                brand icons, by shape then theme
     ├── glim.svg                    standalone, transparent background
     ├── wisp.svg
     ├── nocti.svg
-    ├── phee.svg
-    ├── avatar/                     the same inside the gradient ring, for bot avatars
-    └── emoji/                      Phee's six reaction emojis, for a bot
+    └── avatar/                     the same inside the gradient ring, for bot avatars
+
+png/
+└── mascot/                         the illustrated mascots, as PNG images
+    ├── phee/                       one folder for each mascot
+    │   ├── avatar/
+    │   │   ├── square/<pose>.png   1024 × 1024 profile pictures
+    │   │   └── circle/<pose>.png   the same, cut to a circle on transparency
+    │   └── emoji/phee_<sign>.png   128 × 128 reaction emojis, for a bot
+    ├── aster/                      the same layout
+    ├── tavi/
+    ├── cande/
+    └── nocti/                      emoji/ only
 
 scripts/
 ├── variants.py                     glow fix for the framed icons + circle
@@ -111,15 +121,18 @@ curl -O https://raw.githubusercontent.com/phosphor-works/branding/main/svg/circl
 
 ## Mascots
 
-The project has four Phosphor mascots. The project uses each mascot in many places, the Discord bot included. Each
-mascot uses the brand palette on a 512 × 512 canvas:
+The project has two kinds of mascots. The drawn mascots are SVG files that a script makes. The illustrated mascots
+are PNG images. The project uses the mascots in many places, the Discord bots included.
+
+### Drawn mascots
+
+Each drawn mascot uses the brand palette on a 512 × 512 canvas:
 
 | Mascot | Character |
 | --- | --- |
 | `glim` | A firefly in flight. Its wing covers have rose edges and are open over its translucent wings. A cyan lantern tail gives it light. |
 | `wisp` | A will o the wisp. It is a rose, purple, blue and cyan flame with a white hot core, a curling tail and drifting embers. |
 | `nocti` | A bioluminescent jellyfish with the Phosphor mark that glows on the crown of its bell. |
-| `phee` | Phee (Pheobe), the mascot girl. She has a messy violet bun with a braided band, the Phosphor mark as a hair clip, violet eyes, freckles and headphones around her neck. |
 
 A script calculates the bodies, tentacles, ribbons and rim lights. Thus edit `scripts/mascots.py`, not the SVGs, and
 run the script again.
@@ -131,21 +144,37 @@ makes a standalone drawing smaller when its glow goes past the edge of the canva
 To render one avatar for upload, use
 `rsvg-convert -w 1024 svg/mascot/avatar/glim.svg -o glim.png`.
 
-Phee also has the six reaction emojis of a Discord bot in `svg/mascot/emoji/`. Each emoji shows her face and a sign
-in a white ring at the lower right. The sign holds the meaning at the 22 px of a reaction. The colors of the signs
-come from the roles of the palette.
+### Illustrated mascots
 
-| Emoji | Meaning | Face | Sign |
-| --- | --- | --- | --- |
-| `phee_eyes` | seen, on it | eyes wide open, looking up | two eyes on navy |
-| `phee_done` | done | eyes shut in a smile, an open grin | a check mark on cyan (tertiary) |
-| `phee_thumbsup` | agreed | a wink, an open grin | a thumb up on blue (primary) |
-| `phee_no` | cannot | eyes squeezed shut, a wavy mouth, a drop of sweat | a cross on rose (error) |
-| `phee_working` | working on it | eyes half shut and looking down, the tip of the tongue out | an hourglass on violet (secondary) |
-| `phee_unclear` | unclear | one eye wide and one narrowed, one brow down, a crooked mouth | a question mark on amber |
+The illustrated mascots are in `png/mascot/<name>/`. No script makes them. They are the sources, so replace a file
+to change it.
 
-Discord takes an emoji of 256 KB at most. To render one for upload, use
-`rsvg-convert -w 128 svg/mascot/emoji/phee_done.svg -o phee_done.png`.
+| Mascot | Character |
+| --- | --- |
+| `phee` | Phee (Pheobe), the Phosphor mascot girl. She has a messy violet bun with a braided band, the Phosphor mark as a hair clip, violet eyes and headphones around her neck. |
+| `aster` | Aster, the Afterglow mascot. She has long, straight violet hair with rose ends, a star clip and long dark gloves. |
+| `tavi` | Tavi (Octavia), the Facet mascot. She has a short silver bob with blue and violet ends, a gem clip, glasses and a white coat with crystal panels. |
+| `cande` | Cande (Candela), the Lambent mascot. She has wavy violet and rose hair in a low tie, gold earrings and a cream cardigan. |
+| `nocti` | The jellyfish of the drawn mascots, as emojis only. |
+
+`avatar/square/` holds the profile pictures, 1024 × 1024 with no transparency. `avatar/circle/` holds the same
+pictures cut to a circle on a transparent background. The name of a file tells the pose, for example
+`halo_smirk.png`. A file in `square/` and a file in `circle/` with the same name show the same picture.
+
+`emoji/` holds the six reaction emojis of a Discord bot, 128 × 128 on a transparent background. Each emoji shows the
+face of the mascot and a sign in a white ring at the lower right. The sign holds the meaning at the 22 px of a
+reaction. The name of a file is the name of the emoji on Discord, for example `phee_done.png`.
+
+| Emoji | Meaning | Sign |
+| --- | --- | --- |
+| `<name>_eyes` | seen, on it | two eyes on navy |
+| `<name>_done` | done | a check mark on cyan |
+| `<name>_thumbsup` | agreed | a thumb up on blue |
+| `<name>_no` | cannot | a cross on rose |
+| `<name>_working` | working on it | an hourglass on violet |
+| `<name>_unclear` | unclear | a question mark on amber |
+
+Discord takes an emoji of 256 KB at most. Each emoji file is less than 33 KB, so you can upload it as it is.
 
 ## Releases and installing icons
 
@@ -163,6 +192,8 @@ phosphor-branding-X.Y.Z/
 ├── cmake/PhosphorBranding.cmake
 ├── LICENSE  VERSION
 ```
+
+The archive does not hold `png/`. Take a mascot PNG from this repository.
 
 An app installs each icon under its own app ID. This ID is also its `.desktop` id and its AppStream id:
 
